@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automation Request — IT Support</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f3f2f1; min-height: 100vh; padding: 2rem 1rem; color: #1a1a1a; }
+  .page-wrap { max-width: 740px; margin: 0 auto; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; padding: 2rem; }
+
+  h1 { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+  .subtitle { font-size: 13px; color: #6b7280; margin-bottom: 1.5rem; }
+
+  /* Examples panel */
+  .examples-panel { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+  .examples-toggle { display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .examples-toggle span { font-size: 13px; font-weight: 600; color: #374151; display: flex; align-items: center; gap: 8px; }
+  .chevron { font-size: 18px; color: #9ca3af; transition: transform 0.2s; display: inline-block; }
+  .chevron.open { transform: rotate(180deg); }
+  .examples-hint { font-size: 12px; color: #9ca3af; margin: 10px 0 8px; }
+  .examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-top: 8px; }
+  .example-chip { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 12px; color: #6b7280; display: flex; align-items: flex-start; gap: 8px; transition: border-color 0.15s, color 0.15s; line-height: 1.5; }
+  .example-chip:hover { border-color: #9ca3af; color: #374151; }
+  .example-chip.selected { border-color: #0078D4; color: #004f8c; background: #eff6ff; font-weight: 600; }
+
+  /* Form fields */
+  .field { margin-bottom: 1.25rem; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+  .req { color: #dc2626; margin-left: 2px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 8px 12px; font-size: 14px; font-family: "Segoe UI", Arial, sans-serif;
+    border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #1a1a1a;
+    outline: none; transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #0078D4; box-shadow: 0 0 0 3px rgba(0,120,212,0.1); }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field .hint { font-size: 12px; color: #9ca3af; margin-top: 5px; line-height: 1.5; }
+  .field .error { font-size: 12px; color: #dc2626; margin-top: 4px; display: none; }
+  .field.invalid .error { display: block; }
+  .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: #dc2626; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 500px) { .row { grid-template-columns: 1fr; } }
+
+  /* Dynamic section */
+  .dynamic-section { background: #f0f7ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .dynamic-section h3 { font-size: 13px; font-weight: 600; color: #1e40af; margin-bottom: 1rem; display: flex; align-items: center; gap: 6px; }
+  .dynamic-section .field { margin-bottom: 1rem; }
+  .dynamic-section .field:last-child { margin-bottom: 0; }
+  .dynamic-section .field label { color: #1e40af; }
+  .dynamic-section .field input,
+  .dynamic-section .field select,
+  .dynamic-section .field textarea { background: #fff; border-color: #bfdbfe; }
+  .dynamic-section .field input:focus,
+  .dynamic-section .field select:focus,
+  .dynamic-section .field textarea:focus { border-color: #0078D4; }
+
+  /* Priority */
+  .priority-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 500px) { .priority-grid { grid-template-columns: 1fr; } }
+  .priority-opt { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 10px; cursor: pointer; text-align: center; font-size: 12px; color: #6b7280; transition: all 0.15s; line-height: 1.5; }
+  .priority-opt:hover { border-color: #9ca3af; color: #374151; }
+  .priority-opt .icon { font-size: 20px; margin-bottom: 5px; }
+  .priority-opt .label { font-weight: 600; display: block; font-size: 12px; }
+  .priority-opt .desc { font-size: 11px; color: #9ca3af; }
+  .priority-opt.p1.selected { border-color: #10B981; background: #d1fae5; color: #065f46; }
+  .priority-opt.p1.selected .desc { color: #059669; }
+  .priority-opt.p2.selected { border-color: #F59E0B; background: #fef3c7; color: #78350f; }
+  .priority-opt.p2.selected .desc { color: #b45309; }
+  .priority-opt.p3.selected { border-color: #EF4444; background: #fee2e2; color: #7f1d1d; }
+  .priority-opt.p3.selected .desc { color: #b91c1c; }
+
+  .divider { border: none; border-top: 1px solid #e5e7eb; margin: 1.5rem 0; }
+  .submit-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .submit-btn { background: #0078D4; color: #fff; border: none; border-radius: 6px; padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.15s; font-family: "Segoe UI", Arial, sans-serif; }
+  .submit-btn:hover { background: #005fa3; }
+  .submit-note { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+
+  .section-divider { border: none; border-top: 1px solid #e5e7eb; margin: 1.25rem 0 1.25rem; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <h1>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0078D4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 15h.01M12 15h.01M16 15h.01"/></svg>
+    Automation request — IT support
+  </h1>
+  <p class="subtitle">Tell us what you'd like automated. We'll review your request and get back to you.</p>
+
+  <!-- Examples panel -->
+  <div class="examples-panel">
+    <div class="examples-toggle" onclick="toggleExamples()">
+      <span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        Not sure what to ask for? See what's possible — click one to get started
+      </span>
+      <span class="chevron" id="chevron">&#8964;</span>
+    </div>
+    <div id="examples-list" style="display:none;">
+      <p class="examples-hint">Click an example and the form will ask you exactly what IT needs to know:</p>
+      <div class="examples-grid">
+        <div class="example-chip" onclick="selectType(this,'attachments')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66L9.41 17.41a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          Save email attachments to a folder automatically
+        </div>
+        <div class="example-chip" onclick="selectType(this,'forward')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Forward emails for approval automatically
+        </div>
+        <div class="example-chip" onclick="selectType(this,'fileadded')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          Notify me when a file is added to a folder
+        </div>
+        <div class="example-chip" onclick="selectType(this,'filechanged')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          Notify me when a file changes
+        </div>
+        <div class="example-chip" onclick="selectType(this,'excel')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Copy data into Excel automatically
+        </div>
+        <div class="example-chip" onclick="selectType(this,'filing')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+          Rename and file documents automatically
+        </div>
+        <div class="example-chip" onclick="selectType(this,'reminder')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Send reminder emails before deadlines
+        </div>
+        <div class="example-chip" onclick="selectType(this,'report')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Generate and send a recurring report
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Base fields -->
+  <div class="row">
+    <div class="field" id="f-name">
+      <label>Your name <span class="req">*</span></label>
+      <input type="text" id="name" placeholder="e.g. Jane Smith" />
+      <div class="error">Please enter your name</div>
+    </div>
+    <div class="field" id="f-dept">
+      <label>Department <span class="req">*</span></label>
+      <select id="dept">
+        <option value="">Select department...</option>
+        <option>Finance</option>
+        <option>Purchasing</option>
+        <option>HR</option>
+        <option>Service</option>
+        <option>Sales</option>
+        <option>Warehouse/Inventory</option>
+        <option>Marketing</option>
+        <option>Customer Service</option>
+        <option>Products</option>
+        <option>Other</option>
+      </select>
+      <div class="error">Please select your department</div>
+    </div>
+  </div>
+
+  <div class="field" id="f-task">
+    <label>Describe what you want automated <span class="req">*</span></label>
+    <textarea id="task" placeholder="Describe what you currently do manually — or click one of the examples above to get more specific questions..."></textarea>
+    <div class="hint">The more detail the better. Walk us through the steps you do today.</div>
+    <div class="error">Please describe the task</div>
+  </div>
+
+  <div class="row">
+    <div class="field" id="f-freq">
+      <label>How often does this happen? <span class="req">*</span></label>
+      <select id="freq">
+        <option value="">Select frequency...</option>
+        <option>Multiple times a day</option>
+        <option>Daily</option>
+        <option>Weekly</option>
+        <option>Monthly</option>
+        <option>One-off</option>
+      </select>
+      <div class="error">Please select a frequency</div>
+    </div>
+    <div class="field">
+      <label>Systems or files involved</label>
+      <input type="text" id="systems" placeholder="e.g. Outlook, Excel, Teams, OneDrive" />
+    </div>
+  </div>
+
+  <!-- Dynamic specific questions -->
+  <div id="dynamic-section" style="display:none;"></div>
+
+  <div class="field">
+    <label>What would the ideal outcome look like?</label>
+    <textarea id="outcome" placeholder="e.g. The files are automatically renamed and saved — I don't have to touch them at all." style="min-height:70px;"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Priority</label>
+    <div class="priority-grid">
+      <div class="priority-opt p1" onclick="setPriority(this,'Nice to have')">
+        <div class="icon">👍</div>
+        <span class="label">Nice to have</span>
+        <span class="desc">Would be helpful</span>
+      </div>
+      <div class="priority-opt p2" onclick="setPriority(this,'Would save significant time')">
+        <div class="icon">⏱️</div>
+        <span class="label">Saves significant time</span>
+        <span class="desc">Regular time drain</span>
+      </div>
+      <div class="priority-opt p3" onclick="setPriority(this,'Urgent')">
+        <div class="icon">🚨</div>
+        <span class="label">Urgent</span>
+        <span class="desc">Blocking work</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="submit-row">
+    <button class="submit-btn" onclick="submitForm()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      Open email to IT support
+    </button>
+    <span class="submit-note">This opens Outlook with your request pre-filled — just hit Send.</span>
+  </div>
+
+</div>
+
+<script>
+let selectedPriority = '';
+let selectedType = '';
+let selectedTypeLabel = '';
+
+const dynamicFields = {
+  attachments: {
+    title: 'About the email attachments',
+    fields: [
+      { id: 'att_sender',    label: 'Which email address or sender do the attachments come from?', type: 'text', placeholder: 'e.g. noreply@supplier.co.nz', hint: 'Check a recent email and copy the sender address' },
+      { id: 'att_subject',   label: 'Is there anything consistent in the subject line?', type: 'text', placeholder: 'e.g. always contains "Invoice" or "Short Supply"' },
+      { id: 'att_filetype',  label: 'What file types are the attachments?', type: 'text', placeholder: 'e.g. PDF, Excel, Word' },
+      { id: 'att_location',  label: 'Where should the files be saved?', type: 'text', placeholder: 'e.g. Teams > Finance channel, OneDrive > Invoices folder' },
+      { id: 'att_rename',    label: 'Should files be renamed when saved?', type: 'select', options: ['No — keep original filename', 'Yes — I want a specific format'], placeholder: '' },
+      { id: 'att_nameformat',label: 'If renaming — what format? (optional)', type: 'text', placeholder: 'e.g. Supplier_Date_InvoiceNumber', hint: 'Leave blank if not sure — IT can discuss with you' },
+      { id: 'att_notify',    label: 'Should anyone be notified when files are saved?', type: 'text', placeholder: 'e.g. Yes — email me, or No' },
+    ]
+  },
+  forward: {
+    title: 'About the email forwarding',
+    fields: [
+      { id: 'fwd_sender',    label: 'Which emails should be forwarded? (sender or subject keywords)', type: 'text', placeholder: 'e.g. emails from supplier@co.nz with "approval" in subject' },
+      { id: 'fwd_to',        label: 'Who should they be forwarded to?', type: 'text', placeholder: 'e.g. manager@makita.co.nz, or a Teams channel' },
+      { id: 'fwd_note',      label: 'Should anything be added to the forwarded email?', type: 'text', placeholder: 'e.g. "Please approve the attached" or nothing extra' },
+      { id: 'fwd_conditions',label: 'Are there any conditions? (e.g. only forward if over a certain value)', type: 'textarea', placeholder: 'e.g. Only if the order total exceeds $5,000, or forward all of them' },
+    ]
+  },
+  fileadded: {
+    title: 'About the folder to monitor',
+    fields: [
+      { id: 'fa_folder',     label: 'Which folder should be monitored?', type: 'text', placeholder: 'e.g. Teams > Purchasing > Quotes, or OneDrive > Shared > Invoices' },
+      { id: 'fa_filetypes',  label: 'Should it trigger for all file types, or specific ones?', type: 'text', placeholder: 'e.g. Any file, or only PDFs, or only Excel files' },
+      { id: 'fa_who',        label: 'Who should be notified?', type: 'text', placeholder: 'e.g. just me, or my whole team' },
+      { id: 'fa_how',        label: 'How should they be notified?', type: 'select', options: ['Email', 'Teams message', 'Both email and Teams message'] },
+      { id: 'fa_msg',        label: 'What should the notification say? (optional)', type: 'text', placeholder: 'e.g. "New file added to Quotes folder" or leave for IT to decide' },
+    ]
+  },
+  filechanged: {
+    title: 'About the file to monitor',
+    fields: [
+      { id: 'fc_file',       label: 'Which specific file should be monitored?', type: 'text', placeholder: 'e.g. Pricing Master.xlsx in Teams > Products' },
+      { id: 'fc_location',   label: 'Where does it live?', type: 'text', placeholder: 'e.g. Teams, SharePoint, OneDrive — and the folder path' },
+      { id: 'fc_what',       label: 'What change should trigger the notification?', type: 'select', options: ['Any change to the file', 'A specific column changes', 'A specific row changes', 'A specific cell or field changes'] },
+      { id: 'fc_specific',   label: 'If specific — which column, row or cell? (optional)', type: 'text', placeholder: 'e.g. Column C "Price", Row 5, or cell B12', hint: 'Leave blank if any change should trigger it' },
+      { id: 'fc_who',        label: 'Who should be notified?', type: 'text', placeholder: 'e.g. just me, or list names/emails' },
+      { id: 'fc_how',        label: 'How should they be notified?', type: 'select', options: ['Email', 'Teams message', 'Both email and Teams message'] },
+    ]
+  },
+  excel: {
+    title: 'About the data extraction',
+    fields: [
+      { id: 'xl_source',     label: 'Where does the data come from?', type: 'select', options: ['Email attachment', 'A PDF file', 'Another Excel file', 'A website or web portal', 'Other'] },
+      { id: 'xl_format',     label: 'What format is the source data in?', type: 'text', placeholder: 'e.g. PDF, CSV, Excel, copy-paste from a system' },
+      { id: 'xl_what',       label: 'What data needs to be extracted?', type: 'textarea', placeholder: 'e.g. The table with columns: Article Code, Product Code, Description, Qty Ordered, Qty Received', hint: 'Be as specific as possible — attach an example file if you can' },
+      { id: 'xl_existing',   label: 'Should data go into an existing Excel file or a new one each time?', type: 'select', options: ['Add rows to one ongoing master file', 'Create a new file each time'] },
+      { id: 'xl_location',   label: 'Where should the Excel file be saved?', type: 'text', placeholder: 'e.g. Teams > Finance > Reports, or OneDrive > My Files' },
+      { id: 'xl_notify',     label: 'Should anyone be notified when data is added?', type: 'text', placeholder: 'e.g. Yes — email me, or No' },
+    ]
+  },
+  filing: {
+    title: 'About the document filing',
+    fields: [
+      { id: 'fi_source',     label: 'Where do the files come from currently?', type: 'text', placeholder: 'e.g. Email attachments, a download folder, Teams' },
+      { id: 'fi_types',      label: 'What file types need to be filed?', type: 'text', placeholder: 'e.g. PDFs, Word docs, Excel files' },
+      { id: 'fi_rename',     label: 'What naming format do you want?', type: 'text', placeholder: 'e.g. Supplier_Date_DocumentType or keep original name' },
+      { id: 'fi_destination',label: 'Where should the filed documents end up?', type: 'text', placeholder: 'e.g. Teams > Finance > Invoices > [Year] > [Month]' },
+      { id: 'fi_logic',      label: 'Is there any logic to which subfolder they go in?', type: 'textarea', placeholder: 'e.g. Sort by supplier name, or by document date, or all into one folder' },
+    ]
+  },
+  reminder: {
+    title: 'About the reminders',
+    fields: [
+      { id: 'rm_trigger',    label: 'What triggers the reminder?', type: 'select', options: ['A date stored in an Excel spreadsheet', 'A set number of days before a fixed deadline', 'A calendar event', 'Something else'] },
+      { id: 'rm_source',     label: 'Where is the date or deadline stored?', type: 'text', placeholder: 'e.g. Column D in PO Tracker.xlsx in Teams > Purchasing' },
+      { id: 'rm_advance',    label: 'How far in advance should the reminder be sent?', type: 'text', placeholder: 'e.g. 3 days before, 1 week before, on the day' },
+      { id: 'rm_who',        label: 'Who should receive the reminder?', type: 'text', placeholder: 'e.g. just me, or list names/emails' },
+      { id: 'rm_msg',        label: 'What should the reminder say?', type: 'textarea', placeholder: 'e.g. "Reminder: Purchase order [PO number] is due for follow-up today"' },
+    ]
+  },
+  report: {
+    title: 'About the recurring report',
+    fields: [
+      { id: 'rp_data',       label: 'What data goes into the report?', type: 'textarea', placeholder: 'e.g. Outstanding PO list from PO Tracker.xlsx, filtered to show overdue items only' },
+      { id: 'rp_source',     label: 'Where does that data live?', type: 'text', placeholder: 'e.g. Teams > Purchasing > PO Tracker.xlsx' },
+      { id: 'rp_format',     label: 'What format should the report be in?', type: 'select', options: ['Excel attachment', 'PDF attachment', 'Pasted into the email body', 'Not sure — IT to advise'] },
+      { id: 'rp_schedule',   label: 'How often should it be sent, and when?', type: 'text', placeholder: 'e.g. Every Monday at 8am, or first working day of each month' },
+      { id: 'rp_who',        label: 'Who should receive it?', type: 'text', placeholder: 'e.g. purchasing@makita.co.nz, or list names' },
+    ]
+  }
+};
+
+const typeLabels = {
+  attachments: 'Save email attachments to a folder automatically',
+  forward:     'Forward emails for approval automatically',
+  fileadded:   'Notify me when a file is added to a folder',
+  filechanged: 'Notify me when a file changes',
+  excel:       'Copy data into Excel automatically',
+  filing:      'Rename and file documents automatically',
+  reminder:    'Send reminder emails before deadlines',
+  report:      'Generate and send a recurring report',
+};
+
+function toggleExamples() {
+  const list = document.getElementById('examples-list');
+  const chev = document.getElementById('chevron');
+  const open = list.style.display === 'none';
+  list.style.display = open ? 'block' : 'none';
+  chev.classList.toggle('open', open);
+}
+
+function selectType(chip, type) {
+  document.querySelectorAll('.example-chip').forEach(c => c.classList.remove('selected'));
+  chip.classList.add('selected');
+  selectedType = type;
+  selectedTypeLabel = typeLabels[type];
+
+  const config = dynamicFields[type];
+  const section = document.getElementById('dynamic-section');
+
+  let html = `<div class="dynamic-section"><h3>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    ${config.title}
+  </h3>`;
+
+  config.fields.forEach(f => {
+    html += `<div class="field">`;
+    html += `<label>${f.label}</label>`;
+
+    if (f.type === 'text') {
+      html += `<input type="text" id="${f.id}" placeholder="${f.placeholder || ''}" />`;
+    } else if (f.type === 'textarea') {
+      html += `<textarea id="${f.id}" placeholder="${f.placeholder || ''}" style="min-height:70px;"></textarea>`;
+    } else if (f.type === 'select') {
+      html += `<select id="${f.id}"><option value="">Select...</option>`;
+      f.options.forEach(o => { html += `<option>${o}</option>`; });
+      html += `</select>`;
+    }
+
+    if (f.hint) html += `<div class="hint">${f.hint}</div>`;
+    html += `</div>`;
+  });
+
+  html += `</div>`;
+  section.innerHTML = html;
+  section.style.display = 'block';
+
+  // Update task placeholder
+  document.getElementById('task').placeholder = `Describe what you currently do manually for: "${selectedTypeLabel}"`;
+}
+
+function setPriority(el, val) {
+  document.querySelectorAll('.priority-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPriority = val;
+}
+
+function validate() {
+  let ok = true;
+  [
+    { id: 'name', field: 'f-name', test: v => v.trim().length > 0 },
+    { id: 'dept', field: 'f-dept', test: v => v !== '' },
+    { id: 'task', field: 'f-task', test: v => v.trim().length > 5 },
+    { id: 'freq', field: 'f-freq', test: v => v !== '' },
+  ].forEach(c => {
+    const el = document.getElementById(c.id);
+    const field = document.getElementById(c.field);
+    if (!c.test(el.value)) { field.classList.add('invalid'); ok = false; }
+    else { field.classList.remove('invalid'); }
+  });
+  return ok;
+}
+
+function getDynamicData() {
+  if (!selectedType) return '';
+  const config = dynamicFields[selectedType];
+  let lines = `\nAUTOMATION TYPE: ${selectedTypeLabel}\n\nSPECIFIC DETAILS:`;
+  config.fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (el && el.value && el.value !== 'Select...') {
+      lines += `\n${f.label}\n→ ${el.value}\n`;
+    }
+  });
+  return lines;
+}
+
+function submitForm() {
+  if (!validate()) return;
+  const name     = document.getElementById('name').value.trim();
+  const dept     = document.getElementById('dept').value;
+  const task     = document.getElementById('task').value.trim();
+  const freq     = document.getElementById('freq').value;
+  const systems  = document.getElementById('systems').value.trim() || 'Not specified';
+  const outcome  = document.getElementById('outcome').value.trim() || 'Not specified';
+  const priority = selectedPriority || 'Not specified';
+  const dynamic  = getDynamicData();
+
+  const subject = encodeURIComponent('Automation Request — ' + name + ' (' + dept + ')');
+  const body = encodeURIComponent(
+    'Hi IT Support,\n\n' +
+    'I\'d like to request help automating a task. Details below:\n\n' +
+    'NAME: ' + name + '\n' +
+    'DEPARTMENT: ' + dept + '\n' +
+    'PRIORITY: ' + priority + '\n\n' +
+    'TASK DESCRIPTION:\n' + task + '\n\n' +
+    'HOW OFTEN: ' + freq + '\n\n' +
+    'SYSTEMS / FILES INVOLVED:\n' + systems +
+    dynamic + '\n\n' +
+    'IDEAL OUTCOME:\n' + outcome + '\n\n' +
+    'Please let me know if you need any further information.\n\n' +
+    'Thanks,\n' + name
+  );
+
+  window.location.href = 'mailto:ITSupport@makita.co.nz?subject=' + subject + '&body=' + body;
+}
+</script>
+</body>
+</html>
